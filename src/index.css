@@ -1,2 +1,8 @@
+/* src/index.css */
+
+/* Tailwind v4 directives */
 @import "tailwindcss";
+/* Custom global styles (paper grid, spotlights, vignette, panel helpers) */
+@import "./css/global.css";
+/* custom variant for data-theme dark (Tailwind v4) */
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));

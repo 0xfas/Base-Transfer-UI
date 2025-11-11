@@ -1,0 +1,367 @@
+/* src/css/global.css */
+
+/* =========================
+   GLOBAL: backgrounds + text colors
+   ========================= */
+
+:root {
+  /* LIGHT MODE - palette from uploaded image */
+  --light-bg-1: #f1fafb;
+  --light-accent-1: #a0e4f1;
+  --light-accent-2: #9dc6ff;
+  --light-primary: #4993fa;
+  --light-primary-hover: #3b7de0;
+
+  /* grid / lines */
+  --line-color: rgba(100,116,139,0.25);
+  --line-spacing: 24px;
+
+  /* spot highlights */
+  --spot-color-1: rgba(14,165,233,0.05);
+  --spot-color-2: rgba(99,102,241,0.03);
+
+  --vignette-opacity: 0.85;
+
+  /* text */
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --text-link: var(--light-primary);
+  --text-code: #0f172a;
+
+  /* Light mode UI */
+  --btn-primary: var(--light-primary);
+  --btn-primary-hover: var(--light-primary-hover);
+  --header-bg: rgba(241,250,251,0.95);
+  --header-border: rgba(200,220,240,0.7);
+}
+
+/* =========================
+   DARK MODE (BLUEPRINT STYLE)
+   ========================= */
+[data-theme="dark"] {
+  --dark-bg-1: #3C467B;
+  --dark-bg-2: #50589C;
+  --dark-bg-3: #636CCB;
+  --dark-bg-4: #6E8CFB;
+
+  --line-color: rgba(136,150,255,0.18);
+  --line-spacing: 22px;
+
+  --spot-color-1: rgba(99,108,203,0.15);
+  --spot-color-2: rgba(110,140,251,0.10);
+
+  --vignette-opacity: 0.95;
+
+  --text-primary: #E9ECF8;
+  --text-secondary: #C9D0EE;
+  --text-muted: #9BA3D0;
+  --text-link: #8CA2FF;
+  --text-code: #F4F6FF;
+
+  --btn-primary: #636CCB;
+  --btn-primary-hover: #6E8CFB;
+  --header-bg: rgba(60,70,123,0.8);
+  --header-border: rgba(99,108,203,0.4);
+}
+
+/* ---------------------------
+   GLOBAL LAYERS
+   --------------------------- */
+.global-bg-layer { position: fixed; inset: 0; pointer-events: none; transform: translateZ(0); }
+.layer--z-20 { z-index: -20; }
+.layer--z-19 { z-index: -19; }
+.layer--z-18 { z-index: -18; }
+.layer--z-17 { z-index: -17; }
+
+/* === LIGHT BACKGROUND === */
+:where(:root) .layer-global-bg {
+  background: linear-gradient(
+    180deg,
+    var(--light-bg-1) 0%,
+    var(--light-accent-1) 40%,
+    var(--light-accent-2) 100%
+  );
+}
+
+/* === DARK BLUEPRINT BACKGROUND === */
+:where([data-theme="dark"]) .layer-global-bg {
+  background: linear-gradient(
+    180deg,
+    var(--dark-bg-1) 0%,
+    var(--dark-bg-2) 40%,
+    var(--dark-bg-1) 100%
+  );
+}
+
+/* === GRID === */
+.layer-lines {
+  background-image:
+    linear-gradient(to right, var(--line-color) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--line-color) 1px, transparent 1px);
+  background-size: var(--line-spacing) var(--line-spacing);
+  opacity: 0.8;
+  mix-blend-mode: multiply;
+}
+:where([data-theme="dark"]) .layer-lines {
+  opacity: 0.5;
+  mix-blend-mode: screen;
+}
+
+/* === SPOTLIGHTS === */
+.layer-spotlights {
+  background-image:
+    radial-gradient(400px 200px at 25% 40%, var(--spot-color-1), transparent 40%),
+    radial-gradient(400px 200px at 75% 50%, var(--spot-color-2), transparent 50%);
+  background-repeat: no-repeat;
+  filter: blur(10px);
+  opacity: 0.8;
+}
+
+/* === VIGNETTE === */
+.layer-vignette {
+  background-image: radial-gradient(1000px 600px at 50% 40%, rgba(0,0,0,0), rgba(0,0,0,0.6));
+  opacity: var(--vignette-opacity);
+}
+
+/* ---------------------------
+   PANEL & CARD
+   --------------------------- */
+
+.home-panel {
+  border-radius: 1rem;
+  background-clip: padding-box;
+  box-shadow: 0 12px 40px rgba(2,6,23,0.08);
+}
+
+/* light mode panel */
+:where(:root) .home-panel {
+  background-color: rgba(255,255,255,0.96);
+  border: 1px solid rgba(15,23,42,0.04);
+}
+
+/* dark mode panel */
+:where([data-theme="dark"]) .home-panel {
+  background-color: color-mix(in srgb, var(--dark-bg-2) 80%, black 10%);
+  border: 1px solid rgba(255,255,255,0.06);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.6);
+}
+
+/* --- HOME CARD STYLE --- */
+.home-card {
+  border-radius: 1rem;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid rgba(15,23,42,0.05);
+  background-color: rgba(255,255,255,0.96);
+  box-shadow:
+    0 2px 4px rgba(15,23,42,0.05),
+    0 6px 12px rgba(15,23,42,0.08);
+  transition: all 0.25s ease;
+}
+
+.home-card:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    0 4px 12px rgba(15,23,42,0.08),
+    0 12px 24px rgba(15,23,42,0.12);
+}
+
+:where([data-theme="dark"]) .home-card {
+  background-color: color-mix(in srgb, var(--dark-bg-2) 85%, black 10%);
+  border: 1px solid rgba(255,255,255,0.06);
+}
+
+/* ---------------------------
+   HEADER & BUTTON
+   --------------------------- */
+
+header {
+  background-color: var(--header-bg);
+  border-bottom: 1px solid var(--header-border);
+  backdrop-filter: blur(12px);
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+/* Tombol utama — flat style */
+.btn-primary {
+  background-color: var(--btn-primary);
+  color: #fff;
+  border-radius: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  box-shadow: 0 4px 10px rgba(73,147,250,0.25);
+  transition: all 0.25s ease;
+}
+.btn-primary:hover {
+  background-color: var(--btn-primary-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(73,147,250,0.35);
+}
+
+/* =========================
+   TOGGLE BUTTON (flat, synced)
+   ========================= */
+.btn-toggle {
+  --toggle-w: 58px;
+  --toggle-h: 32px;
+  --dot-size: 24px;
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--toggle-w);
+  height: var(--toggle-h);
+  border-radius: 9999px;
+  border: none;
+  cursor: pointer;
+  background-color: var(--btn-primary);
+  box-shadow: 0 4px 10px rgba(73,147,250,0.25);
+  transition: background 0.22s ease, box-shadow 0.22s ease, transform 0.18s ease;
+}
+
+.btn-toggle .toggle-icon {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 12px;
+  width: 18px;
+  text-align: center;
+  color: #fff;
+}
+.btn-toggle .icon-sun { left: 8px; }
+.btn-toggle .icon-moon { right: 8px; }
+
+.btn-toggle .toggle-dot {
+  position: absolute;
+  top: 50%;
+  left: 4px;
+  transform: translateY(-50%);
+  width: var(--dot-size);
+  height: var(--dot-size);
+  border-radius: 9999px;
+  background: #fff;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+  transition: transform 0.22s cubic-bezier(.2,.9,.2,1);
+}
+
+.btn-toggle[data-state="on"] .toggle-dot {
+  transform: translateY(-50%) translateX(calc(var(--toggle-w) - var(--dot-size) - 8px));
+}
+
+/* dark mode version */
+[data-theme="dark"] .btn-toggle {
+  background-color: var(--btn-primary);
+  box-shadow: 0 6px 14px rgba(99,108,203,0.25);
+}
+[data-theme="dark"] .btn-toggle .toggle-dot {
+  background: #0b1220;
+  box-shadow: 0 4px 10px rgba(99,108,203,0.25);
+}
+
+/* ---------------------------
+   TEXT COLORS
+   --------------------------- */
+body, .text-base {
+  color: var(--text-primary);
+  transition: color 0.18s ease, background-color 0.18s ease;
+}
+p, li, small, label, span { color: var(--text-secondary); }
+.text-muted, footer { color: var(--text-muted); }
+
+a {
+  color: var(--text-link);
+  text-decoration: none;
+  transition: color 0.18s ease;
+}
+a:hover {
+  color: color-mix(in srgb, var(--text-link) 85%, white 15%);
+}
+
+code {
+  color: var(--text-code);
+  background: rgba(0,0,0,0.04);
+  border-radius: 0.25rem;
+  padding: 0.08rem 0.4rem;
+  font-size: 0.85rem;
+}
+:where([data-theme="dark"]) code {
+  background: rgba(255,255,255,0.06);
+  color: var(--text-code);
+}
+
+button { color: var(--text-primary); }
+button.text-white { color: #fff !important; }
+
+@media (max-width: 640px) {
+  :root { --line-spacing: 18px; }
+  .layer-spotlights { filter: blur(6px); }
+}
+
+/* ---------------------------
+   CUSTOM UI: validation & success (ADDED)
+   --------------------------- */
+
+/* validation pill: background uses primary color; text color normally uses text-primary
+   but in dark mode we force white text for contrast.
+*/
+.validation-pill {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background-color: var(--btn-primary);
+  color: var(--text-primary); /* light-mode text */
+  font-size: 0.85rem;
+  line-height: 1;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+}
+
+/* success box (Transaction Sent) — base background uses primary; text color defaults to text-primary;
+   in dark mode we use white text for better contrast.
+*/
+.success-box {
+  margin-top: 16px;
+  padding: 12px;
+  border-radius: 8px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  background-color: var(--btn-primary);
+  color: var(--text-primary);
+  box-shadow: 0 8px 30px rgba(73,147,250,0.12);
+}
+
+/* success link inherits color; show underline on hover */
+.success-link {
+  color: inherit;
+  text-decoration: underline;
+}
+
+/* countdown text: keep readable in both modes (use text-primary variable) */
+.countdown-text {
+  color: var(--text-primary);
+}
+
+/* Dark-mode specific overrides: text becomes white for pill & success box */
+:where([data-theme="dark"]) .validation-pill {
+  color: #ffffff;
+}
+
+:where([data-theme="dark"]) .success-box {
+  color: #ffffff;
+}
+
+/* ensure link in dark mode is white as well */
+:where([data-theme="dark"]) .success-link {
+  color: #ffffff;
+}
+
+/* ---------------------------
+   RESPONSIVE / UTILITY ADJUSTS
+   --------------------------- */
+@media (max-width: 640px) {
+  :root { --line-spacing: 18px; }
+  .layer-spotlights { filter: blur(6px); }
+}

@@ -14,7 +14,7 @@ export default function App() {
     return typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
   });
 
-  const [route, setRoute] = useState("home"); // 'home' | 'transfer'
+  const [route, setRoute] = useState("home");
   const [menuOpen, setMenuOpen] = useState(false);
   const [balance, setBalance] = useState(null);
 
@@ -25,7 +25,6 @@ export default function App() {
     try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch {}
   }, [dark]);
 
-  // fetch balance for header display
   async function fetchBalance() {
     try {
       const res = await fetch("/api/balance");
@@ -37,13 +36,18 @@ export default function App() {
 
   useEffect(() => {
     fetchBalance();
-    // optionally refresh periodically
-    const iv = setInterval(fetchBalance, 60_000); // every 60s
+    const iv = setInterval(fetchBalance, 60_000);
     return () => clearInterval(iv);
   }, []);
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-gray-900 dark:text-gray-100 flex flex-col items-center pt-20 p-6">
+    <div className="min-h-screen relative bg-transparent flex flex-col items-center pt-20 p-6">
+      {/* background layers (CSS in src/css/global.css) */}
+      <div className="global-bg-layer layer--z-20 layer-global-bg" aria-hidden="true" />
+      <div className="global-bg-layer layer--z-19 layer-lines" aria-hidden="true" />
+      <div className="global-bg-layer layer--z-18 layer-spotlights" aria-hidden="true" />
+      <div className="global-bg-layer layer--z-17 layer-vignette" aria-hidden="true" />
+
       <Header
         route={route}
         setRoute={setRoute}
@@ -54,13 +58,15 @@ export default function App() {
         setMenuOpen={setMenuOpen}
       />
 
-      <main className="w-full max-w-4xl">
-        <div className="bg-white dark:bg-gray-800 shadow-lg rounded-2xl p-6">
-          {route === "home" ? (
-            <Home onGoToTransfer={() => setRoute("transfer")} />
-          ) : (
-            <Transfer initialBalance={balance} onBalanceRefresh={fetchBalance} />
-          )}
+      <main className="w-full max-w-6xl">
+        <div className="home-panel mx-4 md:mx-6 lg:mx-8">
+          <div className="p-6">
+            {route === "home" ? (
+              <Home onGoToTransfer={() => setRoute("transfer")} />
+            ) : (
+              <Transfer initialBalance={balance} onBalanceRefresh={fetchBalance} />
+            )}
+          </div>
         </div>
       </main>
     </div>

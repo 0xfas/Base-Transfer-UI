@@ -2,9 +2,8 @@ import React, { useEffect, useState } from "react";
 
 /**
  * src/pages/Transfer.jsx
- * - Modal "Insufficient Balance" kini otomatis mengikuti warna utama (var(--btn-primary))
- * - Tombol "Top up" dihapus
- * - Tampilan modal lebih elegan dan harmonis di light/dark mode
+ * - Insufficient Balance modal now visually identical to Confirm Transaction modal
+ * - All other behavior unchanged (validation, auto-estimate, loading bar, success box)
  */
 
 function formatIDR(num) {
@@ -436,49 +435,25 @@ export default function Transfer({ initialBalance, onBalanceRefresh }) {
         </div>
       )}
 
-      {/* Insufficient balance modal */}
+      {/* Insufficient balance modal — NOW MATCHES Confirm modal style exactly */}
       {insufficientModalOpen && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-60">
-          <div
-            className="rounded-xl p-6 w-96 text-center shadow-2xl border"
-            style={{
-              backgroundColor: "var(--btn-primary)",
-              borderColor: "rgba(255,255,255,0.15)",
-              color: "#fff",
-            }}
-          >
-            <div className="text-lg font-semibold mb-2">Insufficient Balance</div>
-            <p className="text-sm mb-4 opacity-90">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+          <div className="bg-white dark:bg-gray-800 rounded-xl p-6 w-80 text-center shadow-2xl">
+            <div className="text-lg font-semibold mb-3">Insufficient Balance</div>
+            <p className="text-sm mb-4 text-slate-700 dark:text-gray-200">
               Your wallet balance is insufficient to cover this transaction.
             </p>
 
             <div className="text-sm mb-4">
-              <div>
-                Required:{" "}
-                <strong>
-                  {Number(insufficientData.requiredEth).toLocaleString(
-                    undefined,
-                    { maximumFractionDigits: 8 }
-                  )}{" "}
-                  ETH
-                </strong>
-              </div>
-              <div>
-                Balance:{" "}
-                <strong>
-                  {Number(insufficientData.balanceEth).toLocaleString(
-                    undefined,
-                    { maximumFractionDigits: 8 }
-                  )}{" "}
-                  ETH
-                </strong>
-              </div>
+              <div>Required: <strong>{insufficientData.requiredEth.toFixed(6)} ETH</strong></div>
+              <div>Balance: <strong>{insufficientData.balanceEth.toFixed(6)} ETH</strong></div>
             </div>
 
             <div className="flex justify-center gap-3">
               <button
                 onClick={() => setInsufficientModalOpen(false)}
-                className="px-4 py-2 rounded border border-white/40 hover:bg-white/15 transition"
+                className="px-4 py-2 rounded border"
+                style={{ borderColor: "rgba(15,23,42,0.06)" }}
               >
                 Close
               </button>
@@ -487,7 +462,7 @@ export default function Transfer({ initialBalance, onBalanceRefresh }) {
                   setInsufficientModalOpen(false);
                   handleReset();
                 }}
-                className="px-4 py-2 rounded bg-white/20 hover:bg-white/30 transition"
+                className="btn-primary text-white px-4 py-2 rounded"
               >
                 Reset Form
               </button>

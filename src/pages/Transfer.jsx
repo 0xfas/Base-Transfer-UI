@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from "react";
 
-/**
- * src/pages/Transfer.jsx
- * - Insufficient Balance modal now visually identical to Confirm Transaction modal
- * - All other behavior unchanged (validation, auto-estimate, loading bar, success box)
- */
+/* Transfer page:
+   - validation: ETH address + IDR only digits
+   - auto-estimate (debounced) when both fields valid
+   - confirm modal, insufficient modal, reset behavior
+   - uses CSS classes from global.css
+*/
 
 function formatIDR(num) {
   try {
@@ -28,19 +29,15 @@ export default function Transfer({ initialBalance, onBalanceRefresh }) {
   const [sentSuccess, setSentSuccess] = useState(false);
   const [balance, setBalance] = useState(initialBalance ?? null);
 
-  // Validation states
-  const [toError, setToError] = useState(null);
-  const [idrError, setIdrError] = useState(null);
+  // validation/touched
   const [toTouched, setToTouched] = useState(false);
   const [idrTouched, setIdrTouched] = useState(false);
-  const [focusField, setFocusField] = useState(null);
+  const [toError, setToError] = useState(null);
+  const [idrError, setIdrError] = useState(null);
 
-  // Insufficient balance modal
+  // insufficient modal
   const [insufficientModalOpen, setInsufficientModalOpen] = useState(false);
-  const [insufficientData, setInsufficientData] = useState({
-    requiredEth: 0,
-    balanceEth: 0,
-  });
+  const [insufficientData, setInsufficientData] = useState({ requiredEth: 0, balanceEth: 0 });
 
   useEffect(() => setBalance(initialBalance ?? null), [initialBalance]);
 
@@ -51,18 +48,24 @@ export default function Transfer({ initialBalance, onBalanceRefresh }) {
       const j = await res.json();
       setBalance({ eth: j.eth, idr: j.idr, idrFormatted: j.idrFormatted });
       if (typeof onBalanceRefresh === "function") onBalanceRefresh();
+      try {
+        // notify other parts (header) to refresh immediately
+        window.dispatchEvent(new CustomEvent("balance:refresh"));
+      } catch (e) {
+        // ignore
+      }
     } catch {}
   }
 
   useEffect(() => {
     fetchBalance();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // === Validation ===
+  // validators
   function validateAddress(value) {
     if (!value) return "Recipient address is required.";
-    if (!ETH_ADDRESS_RE.test(value.trim()))
-      return "Invalid address. Use 0x... (40 hex chars).";
+    if (!ETH_ADDRESS_RE.test(value.trim())) return "Invalid address. Use 0x... (40 hex chars).";
     return null;
   }
 
@@ -74,7 +77,13 @@ export default function Transfer({ initialBalance, onBalanceRefresh }) {
     return null;
   }
 
+  // input handlers
+  function handleToChange(e) {
+    setTo(e.target.value);
+  }
+
   function handleIdrChange(e) {
+    // strip non-digits
     const cleaned = e.target.value.replace(/\D/g, "");
     setIdr(cleaned);
   }
@@ -82,7 +91,7 @@ export default function Transfer({ initialBalance, onBalanceRefresh }) {
   useEffect(() => setToError(validateAddress(to)), [to]);
   useEffect(() => setIdrError(validateIdr(idr)), [idr]);
 
-  // === Auto-estimate ===
+  // auto-estimate (debounced)
   useEffect(() => {
     const vTo = validateAddress(to);
     const vIdr = validateIdr(idr);
@@ -131,21 +140,26 @@ export default function Transfer({ initialBalance, onBalanceRefresh }) {
     };
   }, [to, idr]);
 
-  // Get total ETH from preview safely
+  // helper to derive total ETH from preview
   function getPreviewTotalEth() {
     if (!preview) return NaN;
-    const raw =
-      preview.totalEth ??
-      preview.valueEth ??
-      preview.ethAmount ??
-      preview.amountEth ??
-      preview.total ??
-      null;
+    const raw = preview.totalEth ?? preview.valueEth ?? preview.ethAmount ?? preview.amountEth ?? preview.total ?? null;
     const n = raw != null ? Number(String(raw)) : NaN;
     return Number.isFinite(n) ? n : NaN;
   }
 
-  // === Send transaction ===
+  // compute totalInIDR (if possible)
+  let totalInIDR = null;
+  try {
+    const totalEthRaw = preview?.totalEth ?? preview?.valueEth ?? preview?.ethAmount ?? null;
+    const totalEth = totalEthRaw != null ? parseFloat(String(totalEthRaw)) : NaN;
+    const priceCandidates = [preview?.idrPerEth, preview?.ethPriceIDR, preview?.priceIdr, preview?.rateIdr];
+    const price = priceCandidates.find((p) => p !== undefined && p !== null);
+    const ethPriceIDR = price != null ? Number(String(price)) : NaN;
+    if (!isNaN(totalEth) && !isNaN(ethPriceIDR)) totalInIDR = totalEth * ethPriceIDR;
+  } catch {}
+
+  // send
   async function handleSend() {
     const vTo = validateAddress(to);
     const vIdr = validateIdr(idr);
@@ -160,12 +174,10 @@ export default function Transfer({ initialBalance, onBalanceRefresh }) {
       setError("Cannot determine required ETH from estimate.");
       return;
     }
-
     if (isNaN(balanceEth)) {
       setError("Balance unavailable — cannot verify funds.");
       return;
     }
-
     if (requiredEth > balanceEth) {
       setInsufficientData({ requiredEth, balanceEth });
       setInsufficientModalOpen(true);
@@ -187,6 +199,7 @@ export default function Transfer({ initialBalance, onBalanceRefresh }) {
       setTxHash(j.txHash);
       setSentSuccess(true);
 
+      // countdown & refresh balance
       let c = 10;
       setCountdown(c);
       const iv = setInterval(() => {
@@ -221,101 +234,58 @@ export default function Transfer({ initialBalance, onBalanceRefresh }) {
     fetchBalance();
   }
 
-  // === Total IDR display ===
-  let totalInIDR = null;
-  try {
-    const totalEth = parseFloat(
-      preview?.totalEth ?? preview?.valueEth ?? preview?.ethAmount ?? "NaN"
-    );
-    const ethPriceIDR = parseFloat(
-      preview?.ethPriceIDR ?? preview?.idrPerEth ?? preview?.priceIdr ?? "NaN"
-    );
-    if (!isNaN(totalEth) && !isNaN(ethPriceIDR))
-      totalInIDR = totalEth * ethPriceIDR;
-  } catch {}
-
   return (
     <div>
-      {/* Header */}
       <div className="flex justify-between items-center mb-4">
         <h1 className="text-2xl font-semibold">Base Transfer — UI</h1>
-        {balance && (
-          <div className="text-sm text-slate-600 dark:text-gray-300">
-            💰 <span className="font-medium">{balance.eth} ETH</span>{" "}
-            {balance.idrFormatted && (
-              <span className="text-xs">({balance.idrFormatted})</span>
-            )}
-          </div>
-        )}
+        {/* header balance intentionally not shown per request */}
       </div>
 
-      {/* Form: Recipient */}
+      {/* Mobile: show balance above Recipient Address for quick glance */}
+      <div className="mb-3 md:hidden">
+        <div className="text-xs text-slate-400">Saldo</div>
+        <div className="text-sm font-medium text-slate-800 dark:text-slate-100">
+          {balance == null ? (
+            <span className="text-xs">Memuat...</span>
+          ) : (
+            <span>
+              {String(balance.eth)} ETH{balance.idrFormatted ? ` • ${balance.idrFormatted}` : balance.idr ? ` • Rp${Number(balance.idr).toLocaleString("id-ID")}` : ""}
+            </span>
+          )}
+        </div>
+      </div>
+
+      {/* Recipient */}
       <label className="block mb-3">
         <div className="text-sm mb-1">Recipient Address</div>
         <input
           value={to}
-          onChange={(e) => setTo(e.target.value)}
-          onFocus={() => setFocusField("to")}
-          onBlur={() => {
-            setFocusField(null);
-            setToTouched(true);
-          }}
+          onChange={handleToChange}
+          onBlur={() => setToTouched(true)}
           placeholder="0x..."
-          className="w-full rounded-lg border px-3 py-2 bg-white dark:bg-gray-800 text-sm transition-shadow duration-150"
-          style={{
-            borderWidth: "1px",
-            borderColor:
-              focusField === "to"
-                ? "var(--btn-primary)"
-                : toError && toTouched
-                ? "rgba(240,72,72,0.9)"
-                : "rgba(15,23,42,0.08)",
-            boxShadow:
-              focusField === "to"
-                ? "0 6px 20px rgba(73,147,250,0.08)"
-                : "none",
-          }}
+          className="input-base"
+          aria-invalid={!!toError}
         />
-        {toError && toTouched && (
-          <div className="validation-pill">⚠️ {toError}</div>
-        )}
+        {toError && toTouched && <div className="validation-pill">⚠️ {toError}</div>}
       </label>
 
-      {/* Form: Amount */}
+      {/* Amount */}
       <label className="block mb-4">
         <div className="text-sm mb-1">Amount (IDR)</div>
         <input
           value={idr}
           onChange={handleIdrChange}
-          onFocus={() => setFocusField("idr")}
-          onBlur={() => {
-            setFocusField(null);
-            setIdrTouched(true);
-          }}
+          onBlur={() => setIdrTouched(true)}
           placeholder="150000"
           inputMode="numeric"
           pattern="[0-9]*"
-          className="w-full rounded-lg border px-3 py-2 bg-white dark:bg-gray-800 text-sm transition-shadow duration-150"
-          style={{
-            borderWidth: "1px",
-            borderColor:
-              focusField === "idr"
-                ? "var(--btn-primary)"
-                : idrError && idrTouched
-                ? "rgba(240,72,72,0.9)"
-                : "rgba(15,23,42,0.08)",
-            boxShadow:
-              focusField === "idr"
-                ? "0 6px 20px rgba(73,147,250,0.08)"
-                : "none",
-          }}
+          className="input-base"
+          aria-invalid={!!idrError}
         />
-        {idrError && idrTouched && (
-          <div className="validation-pill">⚠️ {idrError}</div>
-        )}
+        {idrError && idrTouched && <div className="validation-pill">⚠️ {idrError}</div>}
       </label>
 
-      {/* Action buttons */}
+      {/* Actions */}
       <div className="flex flex-wrap gap-3 items-center">
         {!sentSuccess ? (
           <button
@@ -326,146 +296,93 @@ export default function Transfer({ initialBalance, onBalanceRefresh }) {
             Send
           </button>
         ) : (
-          <button
-            onClick={handleReset}
-            className="px-4 py-2 rounded-md text-sm"
-            style={{ backgroundColor: "var(--btn-primary)", color: "#fff" }}
-          >
+          <button onClick={handleReset} className="btn-primary px-4 py-2 rounded-md text-sm">
             Reset
           </button>
         )}
       </div>
 
-      {loading && (
-        <div className="mt-4 h-1 bg-slate-200 animate-pulse rounded-full"></div>
+      {loading && <div className="mt-4 h-1 bg-slate-200 animate-pulse rounded-full" />}
+
+      {error && (
+        <div className="mt-3 p-3 rounded-md text-sm" role="alert" style={{ border: "1px solid rgba(240,72,72,0.25)", backgroundColor: "rgba(255,245,245,0.9)", color: "rgb(153,27,27)" }}>
+          ❌ {error}
+        </div>
       )}
 
       {/* Transaction Summary */}
       {preview && (
-        <div
-          className="mt-4 p-4 rounded-xl text-sm border bg-white dark:bg-gray-800 transition-all duration-300"
-          style={{
-            borderColor: "rgba(15,23,42,0.06)",
-            boxShadow:
-              "0 8px 24px rgba(15,23,42,0.08), 0 12px 36px rgba(73,147,250,0.06)",
-          }}
-        >
+        <div className="mt-4 tx-summary">
           <div className="font-medium mb-2 flex items-center gap-2">
             <span>📋</span>
             <span>Transaction Summary</span>
           </div>
+
           <div className="leading-6 text-sm space-y-1">
             <div><strong>To:</strong> {preview.to}</div>
             <div><strong>ETH:</strong> {preview.ethAmount ?? "(unavailable)"}</div>
             <div><strong>Gas Fee (ETH):</strong> {preview.gasFeeEth}</div>
             <div>
               <strong>Gas Fee (IDR):</strong>{" "}
-              {preview.gasFeeIDR
-                ? formatIDR(preview.gasFeeIDR)
-                : "(kurs tidak tersedia)"}
+              {preview.gasFeeIDR ? formatIDR(preview.gasFeeIDR) : "(kurs tidak tersedia)"}
             </div>
             <div><strong>Total (ETH):</strong> {preview.totalEth}</div>
             <div>
               <strong>Total (IDR):</strong>{" "}
               {totalInIDR ? (
-                <span className="font-semibold" style={{ color: "var(--btn-primary)" }}>
+                <span className="font-semibold">
                   {formatIDR(Math.round(totalInIDR))}
                 </span>
               ) : (
-                <span className="text-slate-600 dark:text-gray-300">
-                  (kurs tidak tersedia)
-                </span>
+                <span className="text-slate-600 dark:text-gray-300">(kurs tidak tersedia)</span>
               )}
             </div>
           </div>
         </div>
       )}
 
-      {/* Transaction sent success */}
+      {/* Success box */}
       {txHash && (
         <div className="mt-4 success-box" role="status">
           <span style={{ fontSize: 20 }}>✅</span>
           <div>
             <div className="font-medium success-title">Transaction Sent</div>
-            <a
-              href={`https://basescan.org/tx/${txHash}`}
-              className="success-link"
-              target="_blank"
-              rel="noreferrer"
-            >
-              View on Basescan
-            </a>
+            <a href={`https://basescan.org/tx/${txHash}`} className="success-link" target="_blank" rel="noreferrer">View on Basescan</a>
           </div>
         </div>
       )}
 
-      {countdown && (
-        <div className="mt-3 text-sm countdown-text">
-          ⏳ Syncing balance in {countdown}s...
-        </div>
-      )}
+      {countdown && <div className="mt-3 text-sm countdown-text">⏳ Syncing balance in {countdown}s...</div>}
 
-      {/* Confirm Modal */}
+      {/* Confirm modal */}
       {confirmOpen && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white dark:bg-gray-800 rounded-xl p-6 w-80 text-center shadow-2xl">
+        <div className="modal-backdrop">
+          <div className="modal-card">
             <div className="text-lg font-semibold mb-3">Confirm Transaction</div>
-            <p className="text-sm mb-4">
-              Are you sure you want to send <strong>{idr}</strong> IDR?
-            </p>
-            <div className="flex justify-center gap-3">
-              <button
-                onClick={() => {
-                  setConfirmOpen(false);
-                  handleSend();
-                }}
-                className="btn-primary text-white px-4 py-2 rounded"
-              >
-                Yes
-              </button>
-              <button
-                onClick={() => setConfirmOpen(false)}
-                className="px-4 py-2 rounded border"
-                style={{ borderColor: "rgba(15,23,42,0.06)" }}
-              >
-                Cancel
-              </button>
+            <p className="text-sm mb-4">Are you sure you want to send <strong>{idr}</strong> IDR?</p>
+            <div className="modal-actions">
+              <button onClick={() => { setConfirmOpen(false); handleSend(); }} className="btn-primary">Yes</button>
+              <button onClick={() => setConfirmOpen(false)} className="btn-neutral">Cancel</button>
             </div>
           </div>
         </div>
       )}
 
-      {/* Insufficient balance modal — NOW MATCHES Confirm modal style exactly */}
+      {/* Insufficient balance modal (same visual) */}
       {insufficientModalOpen && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white dark:bg-gray-800 rounded-xl p-6 w-80 text-center shadow-2xl">
+        <div className="modal-backdrop">
+          <div className="modal-card">
             <div className="text-lg font-semibold mb-3">Insufficient Balance</div>
-            <p className="text-sm mb-4 text-slate-700 dark:text-gray-200">
-              Your wallet balance is insufficient to cover this transaction.
-            </p>
+            <p className="text-sm mb-4 text-slate-700 dark:text-gray-200">Your wallet balance is insufficient to cover this transaction.</p>
 
             <div className="text-sm mb-4">
-              <div>Required: <strong>{insufficientData.requiredEth.toFixed(6)} ETH</strong></div>
-              <div>Balance: <strong>{insufficientData.balanceEth.toFixed(6)} ETH</strong></div>
+              <div>Required: <strong>{Number(insufficientData.requiredEth).toFixed(6)} ETH</strong></div>
+              <div>Balance: <strong>{Number(insufficientData.balanceEth).toFixed(6)} ETH</strong></div>
             </div>
 
-            <div className="flex justify-center gap-3">
-              <button
-                onClick={() => setInsufficientModalOpen(false)}
-                className="px-4 py-2 rounded border"
-                style={{ borderColor: "rgba(15,23,42,0.06)" }}
-              >
-                Close
-              </button>
-              <button
-                onClick={() => {
-                  setInsufficientModalOpen(false);
-                  handleReset();
-                }}
-                className="btn-primary text-white px-4 py-2 rounded"
-              >
-                Reset Form
-              </button>
+            <div className="modal-actions">
+              <button onClick={() => setInsufficientModalOpen(false)} className="btn-neutral">Close</button>
+              <button onClick={() => { setInsufficientModalOpen(false); handleReset(); }} className="btn-primary">Reset Form</button>
             </div>
           </div>
         </div>

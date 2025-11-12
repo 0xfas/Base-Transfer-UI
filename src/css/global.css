@@ -1,43 +1,51 @@
-/* src/css/global.css */
+/* src/css/global.css
+   Centralized theme template: light + dark separated
+   - Edit variables under :root (light) and [data-theme="dark"] to change whole UI
+   - Contains: background layers, grid, panel/card, buttons, toggle, modals, validation, success box
+*/
 
 /* =========================
-   GLOBAL: backgrounds + text colors
+   BASE / LIGHT THEME VARIABLES
    ========================= */
-
 :root {
-  /* LIGHT MODE - palette from uploaded image */
+  /* Primary light palette (change here to affect light mode) */
   --light-bg-1: #f1fafb;
   --light-accent-1: #a0e4f1;
   --light-accent-2: #9dc6ff;
-  --light-primary: #4993fa;
+  --light-primary: #4993fa;       /* main button / accent */
   --light-primary-hover: #3b7de0;
 
-  /* grid / lines */
-  --line-color: rgba(100,116,139,0.25);
-  --line-spacing: 24px;
-
-  /* spot highlights */
-  --spot-color-1: rgba(14,165,233,0.05);
-  --spot-color-2: rgba(99,102,241,0.03);
-
-  --vignette-opacity: 0.85;
-
-  /* text */
+  /* Text */
   --text-primary: #0f172a;
   --text-secondary: #475569;
   --text-muted: #64748b;
   --text-link: var(--light-primary);
   --text-code: #0f172a;
 
-  /* Light mode UI */
+  /* Grid and decorative */
+  --line-color: rgba(100,116,139,0.25);
+  --line-spacing: 24px;
+  --spot-color-1: rgba(14,165,233,0.05);
+  --spot-color-2: rgba(99,102,241,0.03);
+  --vignette-opacity: 0.85;
+
+  /* UI */
   --btn-primary: var(--light-primary);
   --btn-primary-hover: var(--light-primary-hover);
   --header-bg: rgba(241,250,251,0.95);
   --header-border: rgba(200,220,240,0.7);
+  /* header sizing for sticky layout */
+  --header-height: 64px;
+
+  /* Shadows */
+  --card-shadow-1: 0 2px 4px rgba(15,23,42,0.05);
+  --card-shadow-2: 0 6px 12px rgba(15,23,42,0.08);
+  /* mobile bottom nav height (used to avoid overlap) */
+  --mobile-nav-height: 56px;
 }
 
 /* =========================
-   DARK MODE (BLUEPRINT STYLE)
+   DARK THEME VARIABLES (BLUEPRINT STYLE)
    ========================= */
 [data-theme="dark"] {
   --dark-bg-1: #3C467B;
@@ -50,7 +58,6 @@
 
   --spot-color-1: rgba(99,108,203,0.15);
   --spot-color-2: rgba(110,140,251,0.10);
-
   --vignette-opacity: 0.95;
 
   --text-primary: #E9ECF8;
@@ -63,52 +70,46 @@
   --btn-primary-hover: #6E8CFB;
   --header-bg: rgba(60,70,123,0.8);
   --header-border: rgba(99,108,203,0.4);
+  --header-height: 64px;
+
+  --card-shadow-1: 0 2px 4px rgba(0,0,0,0.28);
+  --card-shadow-2: 0 6px 14px rgba(0,0,0,0.38);
 }
 
-/* ---------------------------
-   GLOBAL LAYERS
-   --------------------------- */
+/* =========================
+   GLOBAL LAYERS & BACKGROUNDS
+   ========================= */
 .global-bg-layer { position: fixed; inset: 0; pointer-events: none; transform: translateZ(0); }
 .layer--z-20 { z-index: -20; }
 .layer--z-19 { z-index: -19; }
 .layer--z-18 { z-index: -18; }
 .layer--z-17 { z-index: -17; }
 
-/* === LIGHT BACKGROUND === */
+/* Light background gradient */
 :where(:root) .layer-global-bg {
-  background: linear-gradient(
-    180deg,
-    var(--light-bg-1) 0%,
-    var(--light-accent-1) 40%,
-    var(--light-accent-2) 100%
-  );
+  background: linear-gradient(180deg, var(--light-bg-1) 0%, var(--light-accent-1) 40%, var(--light-accent-2) 100%);
 }
 
-/* === DARK BLUEPRINT BACKGROUND === */
+/* Dark blueprint background */
 :where([data-theme="dark"]) .layer-global-bg {
-  background: linear-gradient(
-    180deg,
-    var(--dark-bg-1) 0%,
-    var(--dark-bg-2) 40%,
-    var(--dark-bg-1) 100%
-  );
+  background: linear-gradient(180deg, var(--dark-bg-1) 0%, var(--dark-bg-2) 40%, var(--dark-bg-1) 100%);
 }
 
-/* === GRID === */
+/* Grid / diagonal-like pattern (used as overlay) */
 .layer-lines {
   background-image:
     linear-gradient(to right, var(--line-color) 1px, transparent 1px),
     linear-gradient(to bottom, var(--line-color) 1px, transparent 1px);
   background-size: var(--line-spacing) var(--line-spacing);
-  opacity: 0.8;
+  opacity: 0.85;
   mix-blend-mode: multiply;
 }
 :where([data-theme="dark"]) .layer-lines {
-  opacity: 0.5;
+  opacity: 0.45;
   mix-blend-mode: screen;
 }
 
-/* === SPOTLIGHTS === */
+/* Spotlights (soft radial accents) */
 .layer-spotlights {
   background-image:
     radial-gradient(400px 200px at 25% 40%, var(--spot-color-1), transparent 40%),
@@ -118,89 +119,306 @@
   opacity: 0.8;
 }
 
-/* === VIGNETTE === */
+/* Vignette (darkening edges) */
 .layer-vignette {
   background-image: radial-gradient(1000px 600px at 50% 40%, rgba(0,0,0,0), rgba(0,0,0,0.6));
   opacity: var(--vignette-opacity);
 }
 
-/* ---------------------------
-   PANEL & CARD
-   --------------------------- */
-
+/* =========================
+   PANELS & CARDS
+   ========================= */
 .home-panel {
   border-radius: 1rem;
   background-clip: padding-box;
   box-shadow: 0 12px 40px rgba(2,6,23,0.08);
+  /* Slightly extend the panel: add vertical padding and a gentle min-height */
+  padding: 1.25rem 1.5rem;
+  min-height: 340px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1rem;
+  transition: padding .12s ease, box-shadow .12s ease;
 }
 
-/* light mode panel */
+/* spacing: ensure home panel sits comfortably below the fixed header
+   we use a small responsive offset so the panel won't feel jammed under the header */
+.home-panel {
+  margin-top: calc(var(--header-height) * 0.15 + 0.5rem);
+}
+
+/* Light-mode panel */
 :where(:root) .home-panel {
   background-color: rgba(255,255,255,0.96);
   border: 1px solid rgba(15,23,42,0.04);
 }
 
-/* dark mode panel */
+/* Dark-mode panel */
 :where([data-theme="dark"]) .home-panel {
-  background-color: color-mix(in srgb, var(--dark-bg-2) 80%, black 10%);
+  background-color: color-mix(in srgb, var(--dark-bg-2) 82%, black 8%);
   border: 1px solid rgba(255,255,255,0.06);
   box-shadow: 0 12px 40px rgba(0,0,0,0.6);
 }
 
-/* --- HOME CARD STYLE --- */
+/* Home card — minimalist with subtle shadow */
 .home-card {
-  border-radius: 1rem;
-  padding: 1.25rem 1.5rem;
-  border: 1px solid rgba(15,23,42,0.05);
-  background-color: rgba(255,255,255,0.96);
-  box-shadow:
-    0 2px 4px rgba(15,23,42,0.05),
-    0 6px 12px rgba(15,23,42,0.08);
-  transition: all 0.25s ease;
+  /* Reduced visual weight but keep a soft elevation */
+  border-radius: 0.6rem;
+  padding: 0.9rem 1rem;
+  border: none;
+  background-color: transparent;
+  box-shadow: 0 4px 14px rgba(2,6,23,0.06);
+  /* Ensure shadow isn't clipped by ancestors and card sits above background layers */
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  transition: background-color .12s ease, color .12s ease, box-shadow .14s ease;
+}
+
+.home-card h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.home-card p {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--text-secondary);
 }
 
 .home-card:hover {
-  transform: translateY(-3px);
-  box-shadow:
-    0 4px 12px rgba(15,23,42,0.08),
-    0 12px 24px rgba(15,23,42,0.12);
+  /* Subtle hover cue: gentle background and slightly stronger shadow */
+  background-color: rgba(15,23,42,0.03);
+  box-shadow: 0 8px 22px rgba(2,6,23,0.08);
 }
 
 :where([data-theme="dark"]) .home-card {
-  background-color: color-mix(in srgb, var(--dark-bg-2) 85%, black 10%);
-  border: 1px solid rgba(255,255,255,0.06);
+  background-color: transparent;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.28);
 }
 
-/* ---------------------------
-   HEADER & BUTTON
-   --------------------------- */
-
-header {
-  background-color: var(--header-bg);
-  border-bottom: 1px solid var(--header-border);
-  backdrop-filter: blur(12px);
-  transition: background-color 0.25s ease, border-color 0.25s ease;
+:where([data-theme="dark"]) .home-card:hover {
+  background-color: rgba(255,255,255,0.02);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.42);
 }
 
-/* Tombol utama — flat style */
-.btn-primary {
-  background-color: var(--btn-primary);
-  color: #fff;
-  border-radius: 0.5rem;
-  padding: 0.75rem 1.5rem;
-  font-weight: 600;
-  letter-spacing: 0.2px;
-  box-shadow: 0 4px 10px rgba(73,147,250,0.25);
-  transition: all 0.25s ease;
+/* donate-code small monospace */
+.donate-code {
+  display: inline-block;
+  padding: 0.125rem 0.5rem;
+  border-radius: 0.375rem;
+  background: rgba(0,0,0,0.04);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", monospace;
+  font-size: 0.85rem;
+  /* ensure long addresses wrap instead of overflowing on small screens */
+  overflow-wrap: anywhere;
+  word-break: break-all;
+  white-space: normal;
 }
-.btn-primary:hover {
-  background-color: var(--btn-primary-hover);
-  transform: translateY(-2px);
-  box-shadow: 0 6px 14px rgba(73,147,250,0.35);
+:where([data-theme="dark"]) .donate-code {
+  background: rgba(255,255,255,0.05);
+  color: #dbeafe;
+}
+
+/* Mobile: make donate-code occupy full width so it stays inside panels/footers */
+@media (max-width: 640px) {
+  .donate-code {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    text-align: center;
+    padding: 0.4rem 0.6rem;
+    word-break: break-word;
+  }
 }
 
 /* =========================
-   TOGGLE BUTTON (flat, synced)
+   HEADER & NAV (site-specific)
+   ========================= */
+/* Target `.site-header` (used by Header.jsx) so other header elements are unaffected */
+.site-header {
+  position: sticky; /* keep header on top as user requested */
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--header-height);
+  z-index: 60;
+  display: block;
+  background-color: color-mix(in srgb, var(--header-bg) 88%, transparent 12%);
+  border-bottom: 1px solid var(--header-border);
+  backdrop-filter: blur(10px) saturate(120%);
+  transition: background-color .18s ease, border-color .18s ease, box-shadow .12s ease, transform .12s ease;
+  box-shadow: 0 8px 30px rgba(2,6,23,0.08);
+}
+
+/* Brand (explicitly white for contrast) */
+.site-header .brand {
+  color: #ffffff; /* explicit: always white */
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  text-shadow: 0 1px 0 rgba(0,0,0,0.28);
+  display: inline-block;
+  padding: 0 6px;
+  background: linear-gradient(90deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
+  border-radius: 6px;
+}
+
+/* Navigation links inside site header */
+.site-header .nav-link {
+  color: var(--text-secondary);
+  transition: color .12s ease, transform .12s ease, background .12s ease;
+  padding: 0.25rem 0.45rem;
+  border-radius: 0.45rem;
+  background: transparent;
+}
+
+/* Navigation-level balance (inside nav on md+) */
+.nav-balance { display:flex; align-items:center; gap:0.5rem; }
+.nav-balance .balance-pill {
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.5rem;
+  background: rgba(255,255,255,0.92);
+  color: var(--text-primary);
+  box-shadow: 0 6px 18px rgba(2,6,23,0.06);
+}
+:where([data-theme="dark"]) .nav-balance .balance-pill {
+  background: color-mix(in srgb, var(--dark-bg-2) 88%, black 6%);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.38);
+  color: var(--text-primary);
+}
+
+.site-header .nav-link:hover {
+  color: var(--btn-primary);
+  background: rgba(15,23,42,0.03);
+  transform: translateY(-1px);
+}
+
+/* JSX uses `className={`${route === 'home' ? 'active' : ''}`}` — support `.nav-link.active` */
+.site-header .nav-link.active { color: var(--btn-primary); font-weight: 600; }
+
+/* Dark-mode adjustments specifically for site header */
+:where([data-theme="dark"]) .site-header {
+  box-shadow: 0 6px 22px rgba(0,0,0,0.6);
+  background-color: color-mix(in srgb, var(--header-bg) 82%, transparent 18%);
+}
+
+/* Keep legacy helper class but make it consistent */
+.nav-link-active { color: var(--btn-primary); }
+
+/* Wallet balance pill in header */
+.wallet-balance .balance-pill {
+  background: rgba(255,255,255,0.95);
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  box-shadow: 0 6px 18px rgba(2,6,23,0.06);
+  color: var(--text-primary);
+}
+:where([data-theme="dark"]) .wallet-balance .balance-pill {
+  background: color-mix(in srgb, var(--dark-bg-2) 88%, black 6%);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.38);
+  color: var(--text-primary);
+}
+
+/* small responsive tweak: ensure wallet balance is usable on mobile too */
+@media (max-width: 640px) {
+  .wallet-balance { display: none; }
+  /* but provide a mobile-friendly balance pill styling (header mobile item will use its own classes) */
+  .wallet-balance-mobile { display: flex; align-items: flex-end; gap: 6px; }
+  .wallet-balance-mobile .balance-pill { padding: 0.25rem 0.5rem; }
+  .balance-pill { padding: 0.35rem 0.7rem; }
+}
+
+/* Ensure balance-pill remains compact on small screens */
+.balance-pill { font-size: 0.85rem; }
+
+/* NAV link active styles use tailwind classes in component, but we keep color variables here */
+/* helper class if needed */
+.nav-link-active { color: var(--btn-primary); }
+
+/* === Fixed header (restored Header.jsx uses `class="fixed ..."`) === */
+header.fixed {
+  /* Light-mode: friendly, soft primary tint (subtle) while keeping glass effect */
+  background-color: color-mix(in srgb, var(--btn-primary) 8%, rgba(255,255,255,0.96) 92%);
+  border-bottom-color: color-mix(in srgb, var(--btn-primary) 6%, var(--header-border) 94%);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--btn-primary) 5%, rgba(2,6,23,0.06));
+  backdrop-filter: blur(8px) saturate(105%);
+}
+
+/* Brand in the fixed header for light mode: use primary color for friendly brand */
+header.fixed .font-bold { color: var(--btn-primary); text-shadow: none; }
+
+/* explicit title class to ensure primary color is applied regardless of other rules */
+header.fixed .title-primary { color: var(--btn-primary); }
+
+/* Navigation buttons inside the fixed header: use readable dark text, highlight on hover with primary */
+header.fixed nav button { color: var(--text-primary); background: transparent; }
+header.fixed nav button:hover { color: var(--btn-primary); transform: translateY(-1px); }
+
+/* If a nav button is marked active (has font-medium), emphasize using a pale primary background */
+header.fixed nav button.font-medium {
+  color: var(--btn-primary) !important;
+  background: color-mix(in srgb, var(--btn-primary) 12%, transparent 88%);
+  padding: 0.25rem 0.55rem;
+  border-radius: 0.5rem;
+}
+
+/* Ensure the toggle remains visible on tinted header (light mode) */
+header.fixed .btn-toggle { box-shadow: 0 6px 18px rgba(0,0,0,0.06); border: 1px solid rgba(15,23,42,0.04); }
+
+/* Dark-mode: stronger primary tint so header reads as part of brand */
+:where([data-theme="dark"]) header.fixed {
+  background-color: color-mix(in srgb, var(--btn-primary) 28%, rgba(6,10,20,0.78) 72%);
+  border-bottom-color: color-mix(in srgb, var(--btn-primary) 18%, var(--header-border) 82%);
+  box-shadow: 0 10px 34px color-mix(in srgb, var(--btn-primary) 8%, rgba(0,0,0,0.6));
+}
+
+:where([data-theme="dark"]) header.fixed .font-bold,
+:where([data-theme="dark"]) header.fixed nav button { color: #fff; }
+
+:where([data-theme="dark"]) header.fixed .title-primary { color: var(--btn-primary); }
+
+:where([data-theme="dark"]) header.fixed nav button.font-medium {
+  background: color-mix(in srgb, var(--btn-primary) 30%, transparent 70%);
+  color: #fff !important;
+}
+
+:where([data-theme="dark"]) header.fixed .btn-toggle {
+  background-color: color-mix(in srgb, var(--btn-primary) 20%, rgba(255,255,255,0.04) 80%);
+  box-shadow: 0 8px 22px rgba(0,0,0,0.35);
+}
+
+/* =========================
+   BUTTONS (primary, flat signature)
+   ========================= */
+.btn-primary {
+  background-color: var(--btn-primary);
+  color: #fff;
+  border-radius: 0.6rem;
+  padding: 0.7rem 1.25rem;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  box-shadow: 0 6px 18px rgba(73,147,250,0.18);
+  transition: transform .18s ease, background-color .18s ease, box-shadow .18s ease;
+  border: none;
+}
+.btn-primary:hover { background-color: var(--btn-primary-hover); transform: translateY(-2px); box-shadow: 0 10px 28px rgba(73,147,250,0.22); }
+
+/* simple neutral button */
+.btn-neutral {
+  background-color: transparent;
+  color: var(--text-primary);
+  border-radius: 0.5rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid rgba(15,23,42,0.06);
+}
+
+/* =========================
+   TOGGLE (custom, synced to primary)
    ========================= */
 .btn-toggle {
   --toggle-w: 58px;
@@ -217,8 +435,8 @@ header {
   border: none;
   cursor: pointer;
   background-color: var(--btn-primary);
-  box-shadow: 0 4px 10px rgba(73,147,250,0.25);
-  transition: background 0.22s ease, box-shadow 0.22s ease, transform 0.18s ease;
+  box-shadow: 0 6px 16px rgba(73,147,250,0.18);
+  transition: background .18s ease, box-shadow .18s ease, transform .12s ease;
 }
 
 .btn-toggle .toggle-icon {
@@ -242,85 +460,141 @@ header {
   height: var(--dot-size);
   border-radius: 9999px;
   background: #fff;
-  box-shadow: 0 3px 10px rgba(0,0,0,0.1);
-  transition: transform 0.22s cubic-bezier(.2,.9,.2,1);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+  transition: transform .22s cubic-bezier(.2,.9,.2,1);
 }
 
 .btn-toggle[data-state="on"] .toggle-dot {
   transform: translateY(-50%) translateX(calc(var(--toggle-w) - var(--dot-size) - 8px));
 }
 
-/* dark mode version */
-[data-theme="dark"] .btn-toggle {
-  background-color: var(--btn-primary);
-  box-shadow: 0 6px 14px rgba(99,108,203,0.25);
-}
-[data-theme="dark"] .btn-toggle .toggle-dot {
-  background: #0b1220;
-  box-shadow: 0 4px 10px rgba(99,108,203,0.25);
-}
+/* dark-mode toggle tweaks (keeps same primary color) */
+[data-theme="dark"] .btn-toggle { box-shadow: 0 8px 20px rgba(99,108,203,0.14); }
+[data-theme="dark"] .btn-toggle .toggle-dot { background: #0b1220; box-shadow: 0 6px 14px rgba(99,108,203,0.18); }
 
-/* ---------------------------
-   TEXT COLORS
-   --------------------------- */
-body, .text-base {
+/* =========================
+   FORM ELEMENTS / INPUTS
+   ========================= */
+.input-base {
+  width: 100%;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(15,23,42,0.08);
+  padding: 0.65rem 0.9rem;
+  background: rgba(255,255,255,0.9);
+  box-shadow: 0 6px 18px rgba(2,6,23,0.03) inset;
+  transition: box-shadow .14s ease, border-color .14s ease, transform .08s ease;
+  outline: none;
+  font-size: 0.95rem;
   color: var(--text-primary);
-  transition: color 0.18s ease, background-color 0.18s ease;
-}
-p, li, small, label, span { color: var(--text-secondary); }
-.text-muted, footer { color: var(--text-muted); }
-
-a {
-  color: var(--text-link);
-  text-decoration: none;
-  transition: color 0.18s ease;
-}
-a:hover {
-  color: color-mix(in srgb, var(--text-link) 85%, white 15%);
 }
 
-code {
-  color: var(--text-code);
-  background: rgba(0,0,0,0.04);
-  border-radius: 0.25rem;
-  padding: 0.08rem 0.4rem;
-  font-size: 0.85rem;
-}
-:where([data-theme="dark"]) code {
-  background: rgba(255,255,255,0.06);
-  color: var(--text-code);
+:where([data-theme="dark"]) .input-base {
+  background: color-mix(in srgb, var(--dark-bg-2) 86%, black 6%);
+  border: 1px solid rgba(255,255,255,0.06);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.28) inset;
+  color: var(--text-primary);
 }
 
-button { color: var(--text-primary); }
-button.text-white { color: #fff !important; }
+/* Focus / active */
+.input-base:focus, .input-base.input-focus {
+  box-shadow: 0 10px 30px rgba(73,147,250,0.08);
+  border-color: var(--btn-primary);
+  transform: translateY(-1px);
+}
 
+/* Placeholder readability */
+.input-base::placeholder { color: rgba(71,85,105,0.5); }
+:where([data-theme="dark"]) .input-base::placeholder { color: rgba(201,208,238,0.4); }
+
+/* Grouped input (prefix / suffix) */
+.input-group { display: flex; gap: 0.5rem; align-items: center; }
+.input-prefix, .input-suffix {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  padding: 0.55rem 0.7rem; border-radius: 0.6rem; background: rgba(0,0,0,0.04);
+  color: var(--text-secondary); font-size: 0.93rem;
+}
+:where([data-theme="dark"]) .input-prefix, :where([data-theme="dark"]) .input-suffix { background: rgba(255,255,255,0.03); }
+
+/* Form utilities */
+.form-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.9rem; align-items: start; }
+.form-row.col-1 { grid-template-columns: 1fr; }
+.form-row .form-field { display: flex; flex-direction: column; gap: 0.45rem; }
+.form-label { font-size: 0.9rem; color: var(--text-primary); font-weight: 600; }
+.form-help { font-size: 0.85rem; color: var(--text-muted); }
+.form-note { font-size: 0.8rem; color: var(--text-muted); }
+
+.form-actions { display: flex; gap: 0.75rem; align-items: center; justify-content: flex-end; margin-top: 0.8rem; }
+.form-actions .btn-primary { min-width: 10rem; }
+
+/* Error / success states */
+.input-error { border-color: #ff7a7a !important; box-shadow: 0 6px 20px rgba(255,122,122,0.06); }
+.field-error { color: #ff7a7a; font-size: 0.85rem; margin-top: 0.35rem; }
+
+/* Compact tweaks for mobile */
 @media (max-width: 640px) {
-  :root { --line-spacing: 18px; }
-  .layer-spotlights { filter: blur(6px); }
+  .form-row { grid-template-columns: 1fr; }
+  .form-actions { justify-content: center; }
+  .input-prefix, .input-suffix { padding: 0.45rem 0.55rem; }
 }
 
-/* ---------------------------
-   CUSTOM UI: validation & success (ADDED)
-   --------------------------- */
+/* focus effect via inline styles in components or by using .input-focus */
+.input-focus {
+  box-shadow: 0 8px 30px rgba(73,147,250,0.06);
+  border-color: var(--btn-primary);
+}
 
-/* validation pill: background uses primary color; text color normally uses text-primary
-   but in dark mode we force white text for contrast.
-*/
+/* =========================
+   TRANSACTION CARD / SUMMARY
+   ========================= */
+.tx-summary {
+  border-radius: 0.75rem;
+  padding: 1rem;
+  border: 1px solid rgba(15,23,42,0.06);
+  background: rgba(255,255,255,0.98);
+  box-shadow: 0 8px 24px rgba(15,23,42,0.06), 0 12px 36px rgba(73,147,250,0.06);
+  /* Ensure long lines (addresses, hashes, URLs) wrap instead of overflowing */
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  hyphens: auto;
+}
+:where([data-theme="dark"]) .tx-summary {
+  background: color-mix(in srgb, var(--dark-bg-2) 85%, black 10%);
+  border: 1px solid rgba(255,255,255,0.06);
+  box-shadow: 0 10px 28px rgba(0,0,0,0.36);
+}
+
+/* Make tx-summary behave well on small screens */
+@media (max-width: 640px) {
+  .tx-summary {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.9rem;
+    font-size: 0.95rem;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  .tx-summary code, .tx-summary .success-link {
+    word-break: break-all;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* =========================
+   VALIDATION PILL & SUCCESS BOX
+   ========================= */
 .validation-pill {
   display: inline-block;
   margin-top: 8px;
   padding: 6px 10px;
   border-radius: 999px;
   background-color: var(--btn-primary);
-  color: var(--text-primary); /* light-mode text */
+  color: var(--text-primary);
   font-size: 0.85rem;
   line-height: 1;
-  box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.06);
 }
+:where([data-theme="dark"]) .validation-pill { color: #fff; }
 
-/* success box (Transaction Sent) — base background uses primary; text color defaults to text-primary;
-   in dark mode we use white text for better contrast.
-*/
 .success-box {
   margin-top: 16px;
   padding: 12px;
@@ -330,38 +604,142 @@ button.text-white { color: #fff !important; }
   align-items: center;
   background-color: var(--btn-primary);
   color: var(--text-primary);
-  box-shadow: 0 8px 30px rgba(73,147,250,0.12);
+  box-shadow: 0 10px 30px rgba(73,147,250,0.12);
 }
+:where([data-theme="dark"]) .success-box { color: #fff; }
+.success-link { color: inherit; text-decoration: underline; }
 
-/* success link inherits color; show underline on hover */
-.success-link {
-  color: inherit;
-  text-decoration: underline;
+/* countdown/readable text */
+.countdown-text { color: var(--text-primary); }
+
+/* =========================
+   MODALS (Confirm / Insufficient)
+   - Use same structure and visuals for both (consistent)
+   ========================= */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0,0,0,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 60;
 }
-
-/* countdown text: keep readable in both modes (use text-primary variable) */
-.countdown-text {
+.modal-card {
+  border-radius: 0.9rem;
+  /* roomier padding for readability */
+  padding: 1.5rem 1.25rem;
+  width: 28rem;
+  max-width: calc(100% - 48px);
+  /* left aligned text improves readability for paragraphs */
+  text-align: left;
+  background: rgba(255,255,255,0.98);
   color: var(--text-primary);
+  line-height: 1.45;
+  font-size: 0.96rem;
+  box-shadow: 0 18px 50px rgba(2,6,23,0.18);
+  border: 1px solid rgba(15,23,42,0.06);
+}
+:where([data-theme="dark"]) .modal-card {
+  background: color-mix(in srgb, var(--dark-bg-2) 88%, black 8%);
+  border: 1px solid rgba(255,255,255,0.06);
+  color: var(--text-primary);
+  box-shadow: 0 18px 48px rgba(0,0,0,0.52);
 }
 
-/* Dark-mode specific overrides: text becomes white for pill & success box */
-:where([data-theme="dark"]) .validation-pill {
-  color: #ffffff;
+/* Modal content tweaks for readability */
+.modal-card p { margin: 0 0 0.75rem 0; color: var(--text-secondary); }
+.modal-card .donate-code {
+  display: block;
+  width: 100%;
+  text-align: center;
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.5rem;
+  background: rgba(0,0,0,0.04);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", monospace;
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+}
+:where([data-theme="dark"]) .modal-card .donate-code {
+  background: rgba(255,255,255,0.03);
+  color: var(--text-code);
 }
 
-:where([data-theme="dark"]) .success-box {
-  color: #ffffff;
+/* Actions: clearer spacing and responsive layout */
+.modal-actions { display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 1rem; flex-wrap: wrap; }
+.modal-actions .btn-primary, .modal-actions .btn-neutral { min-width: 8rem; }
+
+@media (max-width: 640px) {
+  .modal-card { width: calc(100% - 32px); padding: 1rem; text-align: center; }
+  .modal-card p { text-align: center; }
+  .modal-actions { justify-content: center; }
 }
 
-/* ensure link in dark mode is white as well */
-:where([data-theme="dark"]) .success-link {
-  color: #ffffff;
-}
+/* modal action buttons (primary + neutral) */
+.modal-actions { display: flex; gap: 0.5rem; justify-content: center; margin-top: 0.75rem; }
+.modal-actions .btn-primary { padding: 0.6rem 1rem; }
+.modal-actions .btn-neutral { padding: 0.6rem 1rem; border-radius: 0.6rem; border: 1px solid rgba(15,23,42,0.06); }
 
-/* ---------------------------
-   RESPONSIVE / UTILITY ADJUSTS
-   --------------------------- */
+/* =========================
+   TYPOGRAPHY / TEXT COLORS
+   ========================= */
+body, .text-base { color: var(--text-primary); transition: color .12s ease, background-color .12s ease; }
+p, li, small, label, span { color: var(--text-secondary); }
+.text-muted, footer { color: var(--text-muted); }
+a { color: var(--text-link); text-decoration: none; transition: color .12s ease; }
+a:hover { color: color-mix(in srgb, var(--text-link) 85%, white 15%); }
+
+/* code block */
+code {
+  color: var(--text-code);
+  background: rgba(0,0,0,0.04);
+  border-radius: 0.25rem;
+  padding: 0.08rem 0.4rem;
+  font-size: 0.85rem;
+}
+:where([data-theme="dark"]) code { background: rgba(255,255,255,0.06); color: var(--text-code); }
+
+/* small responsive tweaks */
 @media (max-width: 640px) {
   :root { --line-spacing: 18px; }
   .layer-spotlights { filter: blur(6px); }
+  /* Make home panel less tall on small screens */
+  .home-panel { padding: 1rem; min-height: auto; margin-top: calc(var(--header-height) * 0.12 + 0.4rem); }
 }
+
+/* ensure body content doesn't sit under the sticky header */
+body { padding-top: var(--header-height); transition: padding-top .12s ease; }
+
+/* reserve space for mobile bottom nav so content isn't hidden under it */
+@media (max-width: 768px) {
+  body { padding-bottom: calc(var(--mobile-nav-height) + env(safe-area-inset-bottom)); }
+}
+
+.mobile-bottom-nav {
+  position: fixed;
+  /* floating pill look: inset from edges so it doesn't feel glued to the viewport edge */
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  height: var(--mobile-nav-height);
+  padding-bottom: calc(env(safe-area-inset-bottom));
+  background: color-mix(in srgb, var(--header-bg) 92%, transparent 8%);
+  border: 1px solid var(--header-border);
+  border-radius: 12px;
+  backdrop-filter: blur(10px) saturate(120%);
+  z-index: 90; /* keep above header/modal layers so it's always visible at the bottom */
+  pointer-events: auto;
+  box-shadow: 0 8px 30px rgba(2,6,23,0.08);
+}
+.mobile-bottom-nav .nav-btn {
+  color: var(--text-secondary);
+  background: transparent;
+  border: none;
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.mobile-bottom-nav .nav-btn.active { color: var(--btn-primary); }
+.mobile-bottom-nav .nav-btn span { line-height: 1; }

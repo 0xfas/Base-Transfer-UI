@@ -1,4 +1,3 @@
-// src/App.jsx
 import React, { useEffect, useState } from "react";
 import Header from "./components/Header";
 import Home from "./pages/Home";
@@ -41,8 +40,8 @@ export default function App() {
   }, []);
 
   return (
-    <div className="min-h-screen relative bg-transparent flex flex-col items-center pt-20 p-6">
-      {/* background layers (CSS in src/css/global.css) */}
+    <div className="min-h-screen relative bg-transparent flex flex-col items-center pt-6 p-6">
+      {/* background layers (global.css) */}
       <div className="global-bg-layer layer--z-20 layer-global-bg" aria-hidden="true" />
       <div className="global-bg-layer layer--z-19 layer-lines" aria-hidden="true" />
       <div className="global-bg-layer layer--z-18 layer-spotlights" aria-hidden="true" />
@@ -53,7 +52,6 @@ export default function App() {
         setRoute={setRoute}
         dark={dark}
         setDark={setDark}
-        balance={balance}
         menuOpen={menuOpen}
         setMenuOpen={setMenuOpen}
       />

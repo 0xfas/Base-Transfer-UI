@@ -1,9 +1,11 @@
 // src/pages/Home.jsx
-import React from "react";
+import React, { useState } from "react";
 
 export default function Home({ onGoToTransfer }) {
+  const [donateOpen, setDonateOpen] = useState(false);
+
   return (
-    <section className="relative overflow-hidden rounded-2xl">
+    <section className="relative overflow-visible rounded-2xl">
       {/* === Background grid pattern (blueprint / paper style) === */}
       <div
         className="absolute inset-0 -z-10 opacity-40 dark:opacity-15 layer-lines"
@@ -34,8 +36,7 @@ export default function Home({ onGoToTransfer }) {
           <div className="home-card">
             <h3 className="font-semibold">Transaction Logs</h3>
             <p className="mt-2 text-sm text-slate-600 dark:text-gray-200">
-              Successful transactions are stored locally in{" "}
-              <code>transactions.json</code> for review.
+              Successful transactions are stored locally in <code>transactions.json</code> for review.
             </p>
           </div>
 
@@ -63,12 +64,15 @@ export default function Home({ onGoToTransfer }) {
             Go to Base Transfer
           </button>
 
-          <a
-            href="#donate"
+          {/* Donate sekarang membuka modal minimalis */}
+          <button
+            onClick={() => setDonateOpen(true)}
             className="px-6 py-3 border rounded-md text-sm text-slate-700 dark:text-gray-200 hover:bg-slate-100 dark:hover:bg-gray-700 transition-all duration-300"
+            aria-haspopup="dialog"
+            aria-expanded={donateOpen}
           >
             Donate
-          </a>
+          </button>
         </div>
 
         {/* Footer */}
@@ -82,6 +86,58 @@ export default function Home({ onGoToTransfer }) {
           </code>
         </footer>
       </div>
+
+      {/* =========================
+          Minimalis / Elegant Donate Modal (Home)
+          - Reuses .modal-backdrop, .modal-card, .modal-actions from global.css
+         ========================= */}
+      {donateOpen && (
+        <div
+          className="modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="donate-title"
+        >
+          <div className="modal-card" role="document">
+            <div id="donate-title" className="text-lg font-semibold mb-2">
+              Support the Project
+            </div>
+
+            <p className="text-sm mb-4 text-slate-700 dark:text-gray-200">
+              If you find this tool useful, you can support development with a small ETH donation.
+              Thank you — every contribution helps.
+            </p>
+
+            <div className="mb-3">
+              <div className="text-xs text-slate-400 dark:text-gray-300">Ethereum address</div>
+              <div className="mt-1 flex items-center justify-center gap-2">
+                <code className="donate-code select-all">0x8B42A04627120f4e23c8702d2b8127A3827aDcf9</code>
+              </div>
+            </div>
+
+            <div className="modal-actions">
+              <button
+                onClick={() => setDonateOpen(false)}
+                className="btn-neutral"
+                aria-label="Close donate modal"
+              >
+                Close
+              </button>
+
+              <a
+                href="https://basescan.org/address/0x8B42A04627120f4e23c8702d2b8127A3827aDcf9"
+                target="_blank"
+                rel="noreferrer"
+                className="btn-primary shadow hover:shadow-lg transition-all duration-300"
+                style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8 }}
+                aria-label="View address on Basescan"
+              >
+                View on Basescan
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
